@@ -2,9 +2,10 @@
 """
 movieradar.py
 
-Finds movies currently available on streaming (flatrate/free/ads -- not
-rent/buy) across your chosen countries, released on/after a cutoff year,
-filtered by IMDb rating and vote count. A movie must first sit for
+Finds movies matching your configured monetization_types (by default
+flatrate/free/ads -- already-watchable types; add rent/buy if you also
+want pay-to-watch alerts) across your chosen countries, released on/after
+a cutoff year, filtered by IMDb rating and vote count. A movie must first sit for
 discovery_buffer_days (default 1 day) after it's first spotted streaming
 before its IMDb rating/votes are even checked -- this gives IMDb time to
 catch up with review activity for brand-new titles, and avoids wasting OMDb
@@ -105,9 +106,9 @@ def http_get_json(url, params, retries=3, backoff=2):
 
 def discover_streaming_movies(cfg):
     """Query TMDB Discover, once per configured country, for movies currently
-    available via the configured monetization types (flatrate/free/ads),
-    released on/after min_release_year. Returns a de-duplicated list of TMDB
-    movie summary dicts (deduped across countries by tmdb id)."""
+    available via the configured monetization_types, released on/after
+    min_release_year. Returns a de-duplicated list of TMDB movie summary
+    dicts (deduped across countries by tmdb id)."""
     if not cfg["tmdb_api_key"]:
         sys.exit("Missing tmdb_api_key (set TMDB_API_KEY env var or config.json)")
 
@@ -146,15 +147,18 @@ def get_imdb_id(cfg, tmdb_id):
 
 
 def get_watch_providers(cfg, tmdb_id):
-    """Returns {country: [provider names]} across all configured countries."""
+    """Returns {country: [provider names]} across all configured countries,
+    for whichever monetization types are actually configured (so a provider
+    only offering a type we didn't ask for, e.g. rent when only flatrate is
+    configured, doesn't show up as if we could watch it that way)."""
     data = http_get_json(f"{TMDB_BASE}/movie/{tmdb_id}/watch/providers", {"api_key": cfg["tmdb_api_key"]})
     results = data.get("results", {})
     by_country = {}
     for country in cfg["countries"]:
         region_data = results.get(country, {})
         names = set()
-        for mtype in ("flatrate", "free", "ads"):
-            for p in region_data.get(mtype, []) or []:
+        for mtype in cfg["monetization_types"]:
+            for p in region_data.get(mtype.lower(), []) or []:
                 names.add(p["provider_name"])
         if names:
             by_country[country] = sorted(names)
