@@ -316,10 +316,21 @@ def main():
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    state = load_state(cfg["state_file"])
+
+    # A relative state_file (the default, "state.json") would otherwise
+    # resolve against the process's current working directory -- which
+    # Task Scheduler/cron set however they please, not necessarily the
+    # folder this script lives in. Anchor it next to config.json instead,
+    # so it ends up somewhere predictable and persists across runs.
+    state_file = cfg["state_file"]
+    if not os.path.isabs(state_file):
+        config_dir = os.path.dirname(os.path.abspath(args.config))
+        state_file = os.path.join(config_dir, state_file)
+
+    state = load_state(state_file)
     rows = build_report(cfg, state)
     new_rows = notify_new_movies(cfg, state, rows)
-    save_state(cfg["state_file"], state)
+    save_state(state_file, state)
 
     # Silent run: only print when something new was found.
     if new_rows:
