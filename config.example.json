@@ -3,7 +3,7 @@
   "omdb_api_key": "YOUR_OMDB_API_KEY",
   "countries": ["US", "GB", "ES"],
   "providers": [],
-  "monetization_types": ["flatrate", "free", "ads"],
+  "monetization_types": ["flatrate", "free", "ads", "rent", "buy"],
   "min_rating": 6,
   "min_votes": 5000,
   "language": "en",

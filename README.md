@@ -1,7 +1,8 @@
 # movieradar
 
 Finds movies matching your configured `monetization_types` (by default
-flatrate/free/ads — already-watchable types, not rent/buy) across your
+flatrate/free/ads/rent/buy — every way TMDB tracks a movie as watchable,
+i.e. everything except theatrical) across your
 chosen countries, filtered by IMDb rating, vote count, and a release-year
 cutoff. Sends a Telegram message for each newly-qualifying movie; silent
 otherwise. No dependencies beyond the Python standard library.
@@ -27,7 +28,7 @@ Edit `config.json`:
 | `omdb_api_key` | free key from https://www.omdbapi.com/apikey.aspx (1,000 req/day) |
 | `countries` | ISO country codes to check streaming availability in, e.g. `["US","GB","ES"]` |
 | `providers` | TMDB watch-provider IDs to restrict to; `[]` = no restriction |
-| `monetization_types` | any of `flatrate`, `free`, `ads`, `rent`, `buy` (case-insensitive). `flatrate`/`free`/`ads` are "already watchable" types (subscription, free-with-ads); `rent`/`buy` notify about movies only available to pay for individually -- add them if you don't mind rent/buy alerts too |
+| `monetization_types` | any of `flatrate`, `free`, `ads`, `rent`, `buy` (case-insensitive). Default is all five -- covers subscription, free-with-ads, and pay-to-rent/buy. Remove `rent`/`buy` if you only want alerts for movies you can already watch without paying extra |
 | `min_rating` / `min_votes` | IMDb filter thresholds |
 | `language` | TMDB result language, e.g. `"en"` |
 | `min_release_year` | ignore movies released before this year |

@@ -3,8 +3,8 @@
 movieradar.py
 
 Finds movies matching your configured monetization_types (by default
-flatrate/free/ads -- already-watchable types; add rent/buy if you also
-want pay-to-watch alerts) across your chosen countries, released on/after
+flatrate/free/ads/rent/buy -- every way TMDB tracks a movie as watchable,
+i.e. everything except theatrical) across your chosen countries, released on/after
 a cutoff year, filtered by IMDb rating and vote count. A movie must first sit for
 discovery_buffer_days (default 1 day) after it's first spotted streaming
 before its IMDb rating/votes are even checked -- this gives IMDb time to
@@ -42,7 +42,7 @@ DEFAULT_CONFIG = {
     "omdb_api_key": "",
     "countries": ["US"],
     "providers": [],                              # TMDB provider IDs; empty = no restriction
-    "monetization_types": ["flatrate", "free", "ads"],
+    "monetization_types": ["flatrate", "free", "ads", "rent", "buy"],
     "min_rating": 6.5,
     "min_votes": 10000,
     "language": "en",
